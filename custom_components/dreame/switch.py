@@ -16,7 +16,7 @@ from .entity import (
     is_cloud_vacuum,
 )
 from .const import DOMAIN
-from .properties import CLOUD_SWITCHES
+from .properties import CLOUD_SWITCHES, localized_entity_name
 
 
 async def async_setup_entry(
@@ -49,7 +49,7 @@ class DreameCloudSwitch(DreameVacuumEntity, SwitchEntity):
         """Initialize the cloud switch."""
         super().__init__(coordinator, config_entry, f"switch_{spec.key}")
         self.spec = spec
-        self._attr_name = spec.name
+        self._attr_name = localized_entity_name(spec.name)
         if spec.icon:
             self._attr_icon = spec.icon
         category = entity_category_from_spec(spec.category)
@@ -96,7 +96,7 @@ class DreameCloudSwitch(DreameVacuumEntity, SwitchEntity):
 class DreameChildLockSwitch(DreameVacuumEntity, SwitchEntity):
     """Child lock switch entity."""
 
-    _attr_name = "Child Lock"
+    _attr_name = "童锁"
     _attr_icon = "mdi:lock"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -129,7 +129,7 @@ class DreameChildLockSwitch(DreameVacuumEntity, SwitchEntity):
 class DreameDoNotDisturbSwitch(DreameVacuumEntity, SwitchEntity):
     """Do not disturb switch entity."""
 
-    _attr_name = "Do Not Disturb"
+    _attr_name = "请勿打扰"
     _attr_icon = "mdi:moon-waning-crescent"
     _attr_entity_category = EntityCategory.CONFIG
 

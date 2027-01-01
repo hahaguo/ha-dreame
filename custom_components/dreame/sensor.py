@@ -33,7 +33,7 @@ from .entity import (
     entity_category_from_spec,
     is_cloud_vacuum,
 )
-from .properties import CLOUD_SENSORS, ENUMS
+from .properties import CLOUD_SENSORS, ENUMS, localized_entity_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -73,7 +73,7 @@ async def async_setup_entry(
 class DreameBatterySensor(DreameVacuumSensorEntity, SensorEntity):
     """Battery level sensor."""
 
-    _attr_name = "Battery"
+    _attr_name = "电池"
     _attr_device_class = SensorDeviceClass.BATTERY
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "%"
@@ -93,7 +93,7 @@ class DreameBatterySensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameAreaSensor(DreameVacuumSensorEntity, SensorEntity):
     """Current cleaning area sensor."""
 
-    _attr_name = "Cleaning Area"
+    _attr_name = "清洁面积"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "m²"
     _attr_icon = "mdi:floor-plan"
@@ -114,7 +114,7 @@ class DreameAreaSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameCleaningTimeSensor(DreameVacuumSensorEntity, SensorEntity):
     """Current cleaning time sensor."""
 
-    _attr_name = "Cleaning Time"
+    _attr_name = "清洁时间"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "min"
     _attr_icon = "mdi:timer"
@@ -135,7 +135,7 @@ class DreameCleaningTimeSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameErrorSensor(DreameVacuumSensorEntity, SensorEntity):
     """Error code sensor."""
 
-    _attr_name = "Error Code"
+    _attr_name = "错误代码"
     _attr_icon = "mdi:alert-circle"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
@@ -162,7 +162,7 @@ class DreameErrorSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameWifiRssiSensor(DreameVacuumSensorEntity, SensorEntity):
     """WiFi signal strength sensor."""
 
-    _attr_name = "WiFi Signal"
+    _attr_name = "WiFi 信号"
     _attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "dBm"
@@ -184,7 +184,7 @@ class DreameWifiRssiSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameMainBrushSensor(DreameVacuumSensorEntity, SensorEntity):
     """Main brush life sensor."""
 
-    _attr_name = "Main Brush Life"
+    _attr_name = "主刷寿命"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "%"
     _attr_icon = "mdi:broom"
@@ -205,7 +205,7 @@ class DreameMainBrushSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameSideBrushSensor(DreameVacuumSensorEntity, SensorEntity):
     """Side brush life sensor."""
 
-    _attr_name = "Side Brush Life"
+    _attr_name = "边刷寿命"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "%"
     _attr_icon = "mdi:broom"
@@ -226,7 +226,7 @@ class DreameSideBrushSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameFilterSensor(DreameVacuumSensorEntity, SensorEntity):
     """Filter life sensor."""
 
-    _attr_name = "Filter Life"
+    _attr_name = "滤网寿命"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "%"
     _attr_icon = "mdi:air-filter"
@@ -247,7 +247,7 @@ class DreameFilterSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameMopPadSensor(DreameVacuumSensorEntity, SensorEntity):
     """Mop pad life sensor."""
 
-    _attr_name = "Mop Pad Life"
+    _attr_name = "拖布寿命"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "%"
     _attr_icon = "mdi:water"
@@ -268,7 +268,7 @@ class DreameMopPadSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameTotalAreaSensor(DreameVacuumSensorEntity, SensorEntity):
     """Total cleaned area sensor."""
 
-    _attr_name = "Total Cleaned Area"
+    _attr_name = "累计清洁面积"
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
     _attr_native_unit_of_measurement = "m²"
     _attr_icon = "mdi:floor-plan"
@@ -289,7 +289,7 @@ class DreameTotalAreaSensor(DreameVacuumSensorEntity, SensorEntity):
 class DreameTotalTimeSensor(DreameVacuumSensorEntity, SensorEntity):
     """Total cleaning time sensor."""
 
-    _attr_name = "Total Cleaning Time"
+    _attr_name = "累计清洁时间"
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
     _attr_native_unit_of_measurement = "h"
     _attr_icon = "mdi:timer"
@@ -316,7 +316,7 @@ class DreameCloudSensor(DreameVacuumSensorEntity, SensorEntity):
             coordinator, config_entry, f"cloud_sensor_{spec.key}"
         )
         self.spec = spec
-        self._attr_name = spec.name
+        self._attr_name = localized_entity_name(spec.name)
         if spec.icon:
             self._attr_icon = spec.icon
         if spec.unit:

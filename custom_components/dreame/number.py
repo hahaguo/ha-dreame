@@ -19,7 +19,7 @@ from .entity import (
     entity_category_from_spec,
     is_cloud_vacuum,
 )
-from .properties import CLOUD_NUMBERS
+from .properties import CLOUD_NUMBERS, localized_entity_name
 
 
 async def async_setup_entry(
@@ -47,7 +47,7 @@ class DreameCloudNumber(DreameVacuumEntity, NumberEntity):
         """Initialize the cloud number."""
         super().__init__(coordinator, config_entry, f"number_{spec.key}")
         self.spec = spec
-        self._attr_name = spec.name
+        self._attr_name = localized_entity_name(spec.name)
         if spec.icon:
             self._attr_icon = spec.icon
         if spec.unit:

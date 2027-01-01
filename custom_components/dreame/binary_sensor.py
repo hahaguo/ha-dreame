@@ -17,7 +17,7 @@ from .entity import (
     entity_category_from_spec,
     is_cloud_vacuum,
 )
-from .properties import CLOUD_BINARY_SENSORS
+from .properties import CLOUD_BINARY_SENSORS, localized_entity_name
 
 
 async def async_setup_entry(
@@ -47,7 +47,7 @@ class DreameCloudBinarySensor(DreameVacuumEntity, BinarySensorEntity):
             coordinator, config_entry, f"binary_sensor_{spec.key}"
         )
         self.spec = spec
-        self._attr_name = spec.name
+        self._attr_name = localized_entity_name(spec.name)
         if spec.icon:
             self._attr_icon = spec.icon
         if spec.device_class:

@@ -17,7 +17,7 @@ from .entity import (
     entity_category_from_spec,
     is_cloud_vacuum,
 )
-from .properties import CLOUD_SELECTS
+from .properties import CLOUD_SELECTS, localized_entity_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,13 +25,13 @@ _LOGGER = logging.getLogger(__name__)
 SELECT_DESCRIPTIONS: tuple[SelectEntityDescription, ...] = (
     SelectEntityDescription(
         key="fan_speed",
-        name="Fan Speed",
+        name="风速",
         options=FAN_SPEEDS,
         icon="mdi:fan",
     ),
     SelectEntityDescription(
         key="water_level",
-        name="Water Level",
+        name="水量",
         options=WATER_FLOW,
         icon="mdi:water",
     ),
@@ -68,7 +68,7 @@ class DreameCloudSelect(DreameVacuumEntity, SelectEntity):
         """Initialize the cloud select."""
         super().__init__(coordinator, config_entry, f"select_{spec.key}")
         self.spec = spec
-        self._attr_name = spec.name
+        self._attr_name = localized_entity_name(spec.name)
         if spec.icon:
             self._attr_icon = spec.icon
         category = entity_category_from_spec(spec.category)

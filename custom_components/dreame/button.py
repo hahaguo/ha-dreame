@@ -16,7 +16,7 @@ from .entity import (
     is_cloud_vacuum,
 )
 from .const import DOMAIN
-from .properties import CLOUD_BUTTONS
+from .properties import CLOUD_BUTTONS, localized_entity_name
 
 
 async def async_setup_entry(
@@ -48,7 +48,7 @@ class DreameCloudButton(DreameVacuumEntity, ButtonEntity):
         """Initialize the cloud button."""
         super().__init__(coordinator, config_entry, f"button_{spec.key}")
         self.spec = spec
-        self._attr_name = spec.name
+        self._attr_name = localized_entity_name(spec.name)
         if spec.icon:
             self._attr_icon = spec.icon
         category = entity_category_from_spec(spec.category)
@@ -69,7 +69,7 @@ class DreameCloudButton(DreameVacuumEntity, ButtonEntity):
 class DreameLocateButton(DreameVacuumEntity, ButtonEntity):
     """Locate button entity."""
 
-    _attr_name = "Locate"
+    _attr_name = "定位"
     _attr_device_class = ButtonDeviceClass.IDENTIFY
     _attr_icon = "mdi:magnify"
 
@@ -87,7 +87,7 @@ class DreameLocateButton(DreameVacuumEntity, ButtonEntity):
 class DreameFindButton(DreameVacuumEntity, ButtonEntity):
     """Find me button entity."""
 
-    _attr_name = "Find Vacuum"
+    _attr_name = "寻找扫地机"
     _attr_icon = "mdi:map-marker"
 
     def __init__(self, coordinator, config_entry) -> None:

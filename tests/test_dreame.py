@@ -506,27 +506,16 @@ async def test_cloud_config_flow_single_device(
     ent_reg = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
         by_unique[entity.unique_id] = entity.entity_id
-    battery_eid = next(
-        eid for eid in by_unique.values() if eid.endswith("_battery")
-    )
+    battery_eid = _entity_id_for(by_unique, "battery")
     assert hass.states.get(battery_eid).state == "88"
-    area_eid = next(
-        eid for eid in by_unique.values() if eid.endswith("_cleaning_area")
-    )
+    area_eid = _entity_id_for(by_unique, "area")
     assert hass.states.get(area_eid).state == "12.34"
-    brush_eid = next(
-        eid for eid in by_unique.values() if eid.endswith("_main_brush_life")
-    )
+    brush_eid = _entity_id_for(by_unique, "main_brush")
     assert hass.states.get(brush_eid).state == "85"
-    select_eids = [
-        eid for eid in by_unique.values() if eid.startswith("select.")
-    ]
-    assert hass.states.get(next(
-        eid for eid in select_eids if eid.endswith("_fan_speed")
-    )).state == "Strong"
-    assert hass.states.get(next(
-        eid for eid in select_eids if eid.endswith("_water_level")
-    )).state == "Low"
+    fan_eid = _entity_id_for(by_unique, "select_fan_speed")
+    water_eid = _entity_id_for(by_unique, "select_water_level")
+    assert hass.states.get(fan_eid).state == "Strong"
+    assert hass.states.get(water_eid).state == "Low"
 
     await hass.services.async_call(
         "vacuum", "start", {"entity_id": vacuum_eid}, blocking=True
@@ -552,9 +541,7 @@ async def test_cloud_config_flow_single_device(
     await hass.services.async_call(
         "select",
         "select_option",
-        {"entity_id": next(
-            eid for eid in select_eids if eid.endswith("_water_level")
-        ), "option": "High"},
+        {"entity_id": water_eid, "option": "High"},
         blocking=True,
     )
     actions = [

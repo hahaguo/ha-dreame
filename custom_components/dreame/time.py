@@ -16,7 +16,7 @@ from .entity import (
     entity_category_from_spec,
     is_cloud_vacuum,
 )
-from .properties import CLOUD_TIMES
+from .properties import CLOUD_TIMES, localized_entity_name
 
 
 async def async_setup_entry(
@@ -44,7 +44,7 @@ class DreameCloudTime(DreameVacuumEntity, TimeEntity):
         """Initialize the cloud time entity."""
         super().__init__(coordinator, config_entry, f"time_{spec.key}")
         self.spec = spec
-        self._attr_name = spec.name
+        self._attr_name = localized_entity_name(spec.name)
         if spec.icon:
             self._attr_icon = spec.icon
         category = entity_category_from_spec(spec.category)
