@@ -1,0 +1,51 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "追觅扫地机器人",
+                "description": "请输入扫地机器人设备信息。",
+                "data": {
+                    "host": "主机地址",
+                    "token": "令牌（32 位十六进制）",
+                    "name": "设备名称"
+                }
+            },
+            "cloud": {
+                "title": "云端登录",
+                "description": "登录追觅云端账号以自动发现设备。",
+                "data": {
+                    "user_id": "用户 ID / 邮箱",
+                    "password": "密码"
+                }
+            },
+            "select_device": {
+                "title": "选择设备",
+                "description": "从列表中选择您的追觅扫地机器人。",
+                "data": {
+                    "device": "设备"
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "无法连接设备，请检查主机地址和令牌。",
+            "invalid_token": "令牌格式无效，令牌必须为 32 位十六进制字符。",
+            "invalid_auth": "凭证无效。",
+            "no_devices": "您的账号中未找到追觅设备。",
+            "no_local_key": "设备未配置本地密钥。"
+        },
+        "abort": {
+            "already_configured": "设备已配置。"
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "追觅扫地机器人选项",
+                "description": "配置追觅扫地机器人设置。",
+                "data": {
+                    "scan_interval": "更新间隔（分钟）"
+                }
+            }
+        }
+    }
+}

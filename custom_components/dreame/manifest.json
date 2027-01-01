@@ -1,0 +1,12 @@
+{
+    "domain": "dreame",
+    "name": "Dreame Vacuum",
+    "codeowners": ["@home-assistant"],
+    "config_flow": true,
+    "documentation": "https://github.com/home-assistant/core/tree/dev/homeassistant/components/dreame",
+    "integration_type": "device",
+    "iot_class": "local_polling",
+    "loggers": ["custom_components.dreame"],
+    "requirements": ["requests>=2.31.0"],
+    "version": "1.0.0"
+}

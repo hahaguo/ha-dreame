@@ -1,0 +1,40 @@
+"""Dreame Vacuum entity."""
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .const import (
+    CONF_NAME,
+    CONF_TOKEN,
+    DEFAULT_NAME,
+    DOMAIN,
+    MANUFACTURER,
+)
+
+
+class DreameVacuumEntity(CoordinatorEntity):
+    """Base class for Dreame Vacuum entities."""
+
+    def __init__(self, coordinator, config_entry, unique_id_suffix: str) -> None:
+        """Initialize the entity."""
+        super().__init__(coordinator)
+        self.config_entry = config_entry
+        self._attr_has_entity_name = True
+        self._attr_unique_id = (
+            f"{config_entry.data.get(CONF_TOKEN, 'unknown')}_{unique_id_suffix}"
+        )
+
+        device_info = DeviceInfo(
+            identifiers={(DOMAIN, config_entry.entry_id)},
+            name=config_entry.data.get(CONF_NAME, DEFAULT_NAME),
+            manufacturer=MANUFACTURER,
+        )
+        vacuum_info = getattr(coordinator, "device_info", None) or {}
+        if model := vacuum_info.get("model"):
+            device_info["model"] = model
+        if sw_version := vacuum_info.get("fw_ver"):
+            device_info["sw_version"] = sw_version
+        self._attr_device_info = device_info
+
+
+class DreameVacuumSensorEntity(DreameVacuumEntity):
+    """Base class for Dreame Vacuum sensors."""
