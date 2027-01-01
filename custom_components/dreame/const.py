@@ -10,6 +10,27 @@ CONF_USER_ID = "user_id"
 CONF_PASSWORD = "password"
 CONF_NAME = "name"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_ACCOUNT_TYPE = "account_type"
+CONF_USERNAME = "username"
+CONF_COUNTRY = "country"
+CONF_DID = "did"
+CONF_MAC = "mac"
+CONF_MODEL = "model"
+CONF_BIND_DOMAIN = "bind_domain"
+CONF_VERSION = "version"
+
+ACCOUNT_TYPE_LOCAL = "local"
+ACCOUNT_TYPE_DREAME = "dreame"
+
+COUNTRY_OPTIONS = {
+    "cn": "中国 (CN)",
+    "us": "美国 (US)",
+    "eu": "欧洲 (EU)",
+    "ru": "俄罗斯 (RU)",
+    "sg": "新加坡 (SG)",
+    "kr": "韩国 (KR)",
+    "by": "白俄罗斯 (BY)",
+}
 
 DEFAULT_SCAN_INTERVAL = 5
 

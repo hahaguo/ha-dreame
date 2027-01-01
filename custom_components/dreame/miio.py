@@ -69,6 +69,7 @@ class DreameVacuum:
     # States
     STATE_IDLE = 3
     STATE_CLEANING = 5
+    STATE_PAUSED = 7
     STATE_SLEEPING = 6
     STATE_RETURNING = 8
     STATE_CHARGING = 9

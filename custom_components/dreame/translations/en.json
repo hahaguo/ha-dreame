@@ -3,6 +3,14 @@
         "step": {
             "user": {
                 "title": "Dreame Vacuum",
+                "description": "Choose how to configure your Dreame vacuum.",
+                "menu_options": {
+                    "local": "Local connection (Host + Token)",
+                    "cloud": "Dreame account login"
+                }
+            },
+            "local": {
+                "title": "Local Connection",
                 "description": "Enter your vacuum device information.",
                 "data": {
                     "host": "Host",
@@ -11,11 +19,12 @@
                 }
             },
             "cloud": {
-                "title": "Cloud Login",
-                "description": "Login to Dreame Cloud to discover devices automatically.",
+                "title": "Dreame Account",
+                "description": "Login with your DreameHome account to discover devices automatically.",
                 "data": {
-                    "user_id": "User ID / Email",
-                    "password": "Password"
+                    "username": "Dreame account (email / phone)",
+                    "password": "Password",
+                    "country": "Server / Country"
                 }
             },
             "select_device": {
@@ -27,11 +36,12 @@
             }
         },
         "error": {
-            "cannot_connect": "Failed to connect to the device. Check host and token.",
+            "cannot_connect": "Failed to connect to the service. Check your network or device address.",
             "invalid_token": "Invalid token format. Token must be 32-character hex.",
-            "invalid_auth": "Invalid credentials.",
-            "no_devices": "No Dreame devices found in your account.",
-            "no_local_key": "Device does not have a local key configured."
+            "invalid_auth": "Invalid Dreame account credentials.",
+            "no_devices": "No Dreame vacuum devices found in your account.",
+            "no_local_key": "Device does not have a local key configured.",
+            "unknown": "Unexpected error."
         },
         "abort": {
             "already_configured": "Device is already configured."

@@ -4,6 +4,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_HOST,
+    CONF_NAME,
     CONF_PASSWORD,
     CONF_TOKEN,
     Platform,
@@ -14,11 +15,21 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
+    ACCOUNT_TYPE_DREAME,
+    ACCOUNT_TYPE_LOCAL,
+    CONF_ACCOUNT_TYPE,
+    CONF_BIND_DOMAIN,
+    CONF_COUNTRY,
+    CONF_DID,
+    CONF_MAC,
+    CONF_MODEL,
     CONF_USER_ID,
+    CONF_USERNAME,
+    CONF_VERSION,
     DOMAIN,
 )
 from .coordinator import DreameVacuumCoordinator
-from .dreame_cloud import DreameCloudClient
+from .dreame_cloud import DreameCloudVacuum
 from .miio import DreameVacuum
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,20 +59,40 @@ async def _async_options_updated(
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Dreame Vacuum from a config entry."""
-    host = entry.data.get(CONF_HOST)
-    token = entry.data.get(CONF_TOKEN)
-    user_id = entry.data.get(CONF_USER_ID)
-    password = entry.data.get(CONF_PASSWORD)
+    account_type = entry.data.get(CONF_ACCOUNT_TYPE, ACCOUNT_TYPE_LOCAL)
 
-    _LOGGER.debug("Setting up Dreame Vacuum for %s", host)
+    if account_type == ACCOUNT_TYPE_DREAME:
+        vacuum = DreameCloudVacuum(
+            username=entry.data.get(
+                CONF_USERNAME, entry.data.get(CONF_USER_ID, "")
+            ),
+            password=entry.data.get(CONF_PASSWORD, ""),
+            country=entry.data.get(CONF_COUNTRY, "cn"),
+            did=entry.data.get(CONF_DID, ""),
+            mac=entry.data.get(CONF_MAC, ""),
+            model=entry.data.get(CONF_MODEL, ""),
+            name=entry.data.get(CONF_NAME, ""),
+            bind_domain=entry.data.get(CONF_BIND_DOMAIN, ""),
+            version=entry.data.get(CONF_VERSION, ""),
+        )
+        device_info = vacuum.info()
+        _LOGGER.debug(
+            "Setting up Dreame cloud vacuum %s (%s)",
+            entry.data.get(CONF_NAME),
+            vacuum.did,
+        )
+    else:
+        host = entry.data.get(CONF_HOST)
+        token = entry.data.get(CONF_TOKEN)
+        _LOGGER.debug("Setting up Dreame Vacuum for %s", host)
 
-    vacuum = DreameVacuum(host, token)
-    try:
-        device_info = await hass.async_add_executor_job(vacuum.info)
-    except Exception as ex:
-        raise ConfigEntryNotReady(
-            f"Failed to connect to vacuum at {host}: {ex}"
-        ) from ex
+        vacuum = DreameVacuum(host, token)
+        try:
+            device_info = await hass.async_add_executor_job(vacuum.info)
+        except Exception as ex:
+            raise ConfigEntryNotReady(
+                f"Failed to connect to vacuum at {host}: {ex}"
+            ) from ex
 
     coordinator = DreameVacuumCoordinator(
         hass,
@@ -70,20 +101,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         device_info=device_info,
     )
 
-    cloud_client = None
-    if user_id and password:
-        try:
-            cloud_client = DreameCloudClient(user_id, password)
-            await hass.async_add_executor_job(cloud_client.login)
-            _LOGGER.debug("Dreame Cloud client initialized successfully")
-        except Exception as ex:
-            _LOGGER.warning("Failed to initialize cloud client: %s", ex)
-            cloud_client = None
-
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         "coordinator": coordinator,
         "vacuum": vacuum,
-        "cloud_client": cloud_client,
+        "cloud_client": getattr(vacuum, "client", None),
     }
 
     try:

@@ -14,8 +14,18 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 
 from .const import (
+    ACCOUNT_TYPE_DREAME,
+    ACCOUNT_TYPE_LOCAL,
+    CONF_ACCOUNT_TYPE,
+    CONF_BIND_DOMAIN,
+    CONF_COUNTRY,
+    CONF_DID,
+    CONF_MAC,
+    CONF_MODEL,
     CONF_PASSWORD,
-    CONF_USER_ID,
+    CONF_USERNAME,
+    CONF_VERSION,
+    COUNTRY_OPTIONS,
     DOMAIN,
     MANUFACTURER,
     DEFAULT_NAME,
@@ -55,8 +65,9 @@ class DreameConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.host: str | None = None
         self.token: str | None = None
         self.cloud_devices: list[dict] = []
-        self.cloud_user_id: str | None = None
+        self.cloud_username: str | None = None
         self.cloud_password: str | None = None
+        self.cloud_country: str | None = None
         self._device_options: dict[str, int] = {}
 
     @staticmethod
@@ -67,8 +78,25 @@ class DreameConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Create the options flow."""
         return DreameOptionsFlowHandler()
 
-    async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
-        """Handle the initial step."""
+    async def async_step_user(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
+        """Choose how to configure the vacuum."""
+        if user_input is not None:
+            next_step = user_input.get("next_step_id")
+            if next_step == "local":
+                return await self.async_step_local()
+            if next_step == "cloud":
+                return await self.async_step_cloud()
+        return self.async_show_menu(
+            step_id="user",
+            menu_options=["local", "cloud"],
+        )
+
+    async def async_step_local(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
+        """Handle local configuration step."""
         errors = {}
 
         if user_input is not None:
@@ -90,13 +118,14 @@ class DreameConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_HOST: host,
                         CONF_TOKEN: token,
                         CONF_NAME: name,
+                        CONF_ACCOUNT_TYPE: ACCOUNT_TYPE_LOCAL,
                     },
                 )
             else:
                 errors["base"] = "cannot_connect"
 
         return self.async_show_form(
-            step_id="user",
+            step_id="local",
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_HOST): str,
@@ -107,64 +136,95 @@ class DreameConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_cloud(self, user_input: dict | None = None) -> FlowResult:
-        """Handle cloud login step."""
+    async def async_step_cloud(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
+        """Handle Dreame account login step."""
         errors = {}
-        from .dreame_cloud import DreameCloudClient
+        from .dreame_cloud import (
+            DreameCloudAuthError,
+            DreameCloudClient,
+            DreameCloudError,
+        )
 
         if user_input is not None:
-            user_id = user_input[CONF_USER_ID]
+            username = user_input[CONF_USERNAME].strip()
             password = user_input[CONF_PASSWORD]
+            country = user_input.get(CONF_COUNTRY, "cn")
 
             try:
                 cloud_client = await self.hass.async_add_executor_job(
-                    DreameCloudClient, user_id, password
+                    DreameCloudClient, username, password, country
                 )
                 await self.hass.async_add_executor_job(cloud_client.login)
-
-                devices = await self.hass.async_add_executor_job(cloud_client.get_devices)
+                devices = await self.hass.async_add_executor_job(
+                    cloud_client.get_devices
+                )
 
                 if not devices:
                     errors["base"] = "no_devices"
-                elif len(devices) == 1:
-                    device = devices[0]
-                    if device.get("local_key"):
-                        return self.async_create_entry(
-                            title=device.get("name", f"{MANUFACTURER} Vacuum"),
-                            data={
-                                CONF_HOST: device.get("ip", ""),
-                                CONF_TOKEN: device.get("local_key", ""),
-                                CONF_USER_ID: user_id,
-                                CONF_PASSWORD: password,
-                                CONF_NAME: device.get("name", f"{MANUFACTURER} Vacuum"),
-                            },
-                        )
-                    errors["base"] = "no_local_key"
                 else:
                     self.cloud_devices = devices
-                    self.cloud_user_id = user_id
+                    self.cloud_username = username
                     self.cloud_password = password
+                    self.cloud_country = country
+                    if len(devices) == 1:
+                        return await self._async_create_cloud_entry(devices[0])
                     return await self.async_step_select_device()
 
-            except Exception as ex:
-                _LOGGER.error("Cloud login failed: %s", ex)
+            except DreameCloudAuthError as ex:
+                _LOGGER.warning("Dreame account login failed: %s", ex)
                 errors["base"] = "invalid_auth"
+            except DreameCloudError as ex:
+                _LOGGER.error("Dreame cloud error: %s", ex)
+                errors["base"] = "cannot_connect"
+            except Exception as ex:
+                _LOGGER.exception("Unexpected cloud login error: %s", ex)
+                errors["base"] = "unknown"
 
         return self.async_show_form(
             step_id="cloud",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_USER_ID): str,
+                    vol.Required(CONF_USERNAME): str,
                     vol.Required(CONF_PASSWORD): str,
+                    vol.Optional(CONF_COUNTRY, default="cn"): vol.In(
+                        COUNTRY_OPTIONS
+                    ),
                 }
             ),
             errors=errors,
-            description_placeholders={
-                "help": "Enter your Dreame account credentials to discover devices automatically."
-            },
         )
 
-    async def async_step_select_device(self, user_input: dict | None = None) -> FlowResult:
+    async def _async_create_cloud_entry(self, device: dict) -> FlowResult:
+        """Create a config entry for a cloud-discovered device."""
+        did = str(device.get("did") or "")
+        mac = str(device.get("mac") or "")
+        unique_id = did or mac
+        if unique_id:
+            await self.async_set_unique_id(f"dreame_{unique_id}")
+            self._abort_if_unique_id_configured()
+
+        name = device.get("name") or f"{MANUFACTURER} Vacuum"
+        data = {
+            CONF_ACCOUNT_TYPE: ACCOUNT_TYPE_DREAME,
+            CONF_USERNAME: self.cloud_username,
+            CONF_PASSWORD: self.cloud_password,
+            CONF_COUNTRY: self.cloud_country or "cn",
+            CONF_DID: did,
+            CONF_MAC: mac,
+            CONF_MODEL: str(device.get("model") or ""),
+            CONF_BIND_DOMAIN: str(device.get("bind_domain") or ""),
+            CONF_VERSION: str(device.get("version") or ""),
+            CONF_NAME: name,
+            CONF_HOST: str(device.get("bind_domain") or ""),
+            CONF_TOKEN: "",
+        }
+        return self.async_create_entry(title=name, data=data)
+
+    async def async_step_select_device(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
         """Handle device selection step."""
         errors = {}
 
@@ -181,19 +241,9 @@ class DreameConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if selected_index is None:
                 errors["base"] = "no_devices"
             else:
-                device = self.cloud_devices[selected_index]
-                if device.get("local_key"):
-                    return self.async_create_entry(
-                        title=device.get("name", f"{MANUFACTURER} Vacuum"),
-                        data={
-                            CONF_HOST: device.get("ip", ""),
-                            CONF_TOKEN: device.get("local_key", ""),
-                            CONF_USER_ID: self.cloud_user_id,
-                            CONF_PASSWORD: self.cloud_password,
-                            CONF_NAME: device.get("name", f"{MANUFACTURER} Vacuum"),
-                        },
-                    )
-                errors["base"] = "no_local_key"
+                return await self._async_create_cloud_entry(
+                    self.cloud_devices[selected_index]
+                )
 
         return self.async_show_form(
             step_id="select_device",

@@ -22,6 +22,16 @@ Copy `custom_components/dreame` from this repository into your Home Assistant `c
 
 Then restart Home Assistant.
 
+## Configuration
+
+### Dreame Account (Recommended)
+
+When adding the integration, choose **Dreame account login**, enter your DreameHome account email/phone and password, select your server/country (for example China), then pick your vacuum from the discovered devices.
+
+### Local Connection
+
+You can alternatively enter the vacuum host and 32-character token manually.
+
 ## Getting Token
 
 The Dreame vacuum uses Xiaomi MiIO protocol. You need the device token:

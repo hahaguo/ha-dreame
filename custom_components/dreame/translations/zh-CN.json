@@ -3,6 +3,14 @@
         "step": {
             "user": {
                 "title": "追觅扫地机器人",
+                "description": "请选择配置方式。",
+                "menu_options": {
+                    "local": "本地连接（主机地址 + Token）",
+                    "cloud": "追觅账号登录"
+                }
+            },
+            "local": {
+                "title": "本地连接",
                 "description": "请输入扫地机器人设备信息。",
                 "data": {
                     "host": "主机地址",
@@ -11,11 +19,12 @@
                 }
             },
             "cloud": {
-                "title": "云端登录",
-                "description": "登录追觅云端账号以自动发现设备。",
+                "title": "追觅账号登录",
+                "description": "登录追觅账号以自动发现设备。",
                 "data": {
-                    "user_id": "用户 ID / 邮箱",
-                    "password": "密码"
+                    "username": "追觅账号（邮箱 / 手机号）",
+                    "password": "密码",
+                    "country": "服务器 / 国家"
                 }
             },
             "select_device": {
@@ -27,11 +36,12 @@
             }
         },
         "error": {
-            "cannot_connect": "无法连接设备，请检查主机地址和令牌。",
+            "cannot_connect": "连接服务失败，请检查网络或设备地址。",
             "invalid_token": "令牌格式无效，令牌必须为 32 位十六进制字符。",
-            "invalid_auth": "凭证无效。",
-            "no_devices": "您的账号中未找到追觅设备。",
-            "no_local_key": "设备未配置本地密钥。"
+            "invalid_auth": "追觅账号或密码无效。",
+            "no_devices": "您的账号中未找到追觅扫地机器人。",
+            "no_local_key": "设备未配置本地密钥。",
+            "unknown": "发生未知错误。"
         },
         "abort": {
             "already_configured": "设备已配置。"

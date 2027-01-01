@@ -81,6 +81,7 @@ class DreameVacuumDevice(DreameVacuumEntity, StateVacuumEntity):
         state_map = {
             self.vacuum.STATE_IDLE: VacuumActivity.IDLE,
             self.vacuum.STATE_CLEANING: VacuumActivity.CLEANING,
+            self.vacuum.STATE_PAUSED: VacuumActivity.PAUSED,
             self.vacuum.STATE_SLEEPING: VacuumActivity.IDLE,
             self.vacuum.STATE_RETURNING: VacuumActivity.RETURNING,
             self.vacuum.STATE_CHARGING: VacuumActivity.DOCKED,
