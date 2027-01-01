@@ -28,8 +28,8 @@ from .const import (
     CONF_VERSION,
     DOMAIN,
 )
+from .cloud_vacuum import DreameS50CloudVacuum as DreameCloudVacuum
 from .coordinator import DreameVacuumCoordinator
-from .dreame_cloud import DreameCloudVacuum
 from .miio import DreameVacuum
 
 _LOGGER = logging.getLogger(__name__)
@@ -37,9 +37,12 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [
     Platform.VACUUM,
     Platform.SENSOR,
+    Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.SELECT,
     Platform.SWITCH,
+    Platform.NUMBER,
+    Platform.TIME,
 ]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)

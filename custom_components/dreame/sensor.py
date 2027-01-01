@@ -1,5 +1,6 @@
 """Dreame Vacuum sensor platform."""
 import logging
+from datetime import datetime, timezone
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -27,7 +28,12 @@ from .const import (
     ERROR_CODE_MAP,
     DOMAIN,
 )
-from .entity import DreameVacuumSensorEntity
+from .entity import (
+    DreameVacuumSensorEntity,
+    entity_category_from_spec,
+    is_cloud_vacuum,
+)
+from .properties import CLOUD_SENSORS, ENUMS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -54,6 +60,12 @@ async def async_setup_entry(
         DreameTotalAreaSensor(coordinator, entry),
         DreameTotalTimeSensor(coordinator, entry),
     ]
+
+    if is_cloud_vacuum(coordinator.vacuum):
+        sensors.extend(
+            DreameCloudSensor(coordinator, entry, spec)
+            for spec in CLOUD_SENSORS
+        )
 
     async_add_entities(sensors)
 
@@ -293,3 +305,86 @@ class DreameTotalTimeSensor(DreameVacuumSensorEntity, SensorEntity):
             return None
         time_val = self.coordinator.data.get(ATTR_CLEANING_TOTAL_TIME, 0)
         return round(time_val / 3600, 1) if time_val else None
+
+
+class DreameCloudSensor(DreameVacuumSensorEntity, SensorEntity):
+    """Generic S50 Pro cloud sensor."""
+
+    def __init__(self, coordinator, config_entry, spec) -> None:
+        """Initialize the cloud sensor."""
+        super().__init__(
+            coordinator, config_entry, f"cloud_sensor_{spec.key}"
+        )
+        self.spec = spec
+        self._attr_name = spec.name
+        if spec.icon:
+            self._attr_icon = spec.icon
+        if spec.unit:
+            self._attr_native_unit_of_measurement = spec.unit
+        if spec.device_class:
+            self._attr_device_class = SensorDeviceClass(spec.device_class)
+        if spec.state_class:
+            self._attr_state_class = SensorStateClass(spec.state_class)
+        category = entity_category_from_spec(spec.category)
+        if category is not None:
+            self._attr_entity_category = category
+
+    @property
+    def native_value(self) -> Any:
+        """Return the current sensor value."""
+        vacuum = self.coordinator.vacuum
+        value = vacuum.get_entity_value(self.spec)
+        if value is None:
+            return None
+        if self.spec.enum:
+            mapping = ENUMS.get(self.spec.enum, {})
+            try:
+                key = int(float(value)) if not isinstance(value, bool) else int(value)
+            except (TypeError, ValueError):
+                key = value
+            if mapping:
+                return mapping.get(key, f"Unknown ({value})")
+            return str(value)
+        if self.spec.device_class == "timestamp":
+            try:
+                return datetime.fromtimestamp(
+                    int(float(value)), tz=timezone.utc
+                )
+            except (TypeError, ValueError, OSError, OverflowError):
+                return None
+        if self.spec.key in (
+            "cleaning_progress",
+            "drying_progress",
+            "cleaning_count",
+        ):
+            try:
+                return int(float(value))
+            except (TypeError, ValueError):
+                return value
+        if self.spec.key == "stream_status":
+            return str(value)
+        return value
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return diagnostic attributes for problem/maintenance sensors."""
+        vacuum = self.coordinator.vacuum
+        if self.spec.key == "problem":
+            return {
+                "error_code": vacuum.get_property("ERROR", 0),
+                "faults": vacuum.get_property("FAULTS", ""),
+            }
+        if self.spec.key == "maintenance":
+            attrs = {}
+            for name in (
+                "MAIN_BRUSH_LEFT",
+                "SIDE_BRUSH_LEFT",
+                "FILTER_LEFT",
+                "SENSOR_DIRTY_LEFT",
+                "WHEEL_DIRTY_LEFT",
+            ):
+                value = vacuum.get_property(name)
+                if value is not None:
+                    attrs[name.lower()] = value
+            return attrs
+        return {}

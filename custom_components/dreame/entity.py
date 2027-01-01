@@ -38,3 +38,19 @@ class DreameVacuumEntity(CoordinatorEntity):
 
 class DreameVacuumSensorEntity(DreameVacuumEntity):
     """Base class for Dreame Vacuum sensors."""
+
+
+def entity_category_from_spec(category: str | None):
+    """Return an HA EntityCategory for a spec category."""
+    from homeassistant.const import EntityCategory
+
+    if category == "diagnostic":
+        return EntityCategory.DIAGNOSTIC
+    if category == "config":
+        return EntityCategory.CONFIG
+    return None
+
+
+def is_cloud_vacuum(vacuum) -> bool:
+    """Return True when the vacuum adapter supports cloud S50 entities."""
+    return bool(getattr(vacuum, "is_cloud", False))

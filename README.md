@@ -1,6 +1,6 @@
 # Dreame Vacuum · 追觅扫地机器人 Home Assistant 集成
 
-追觅扫地机器人的 Home Assistant 自定义集成，通过本地接口轮询设备状态并提供启动、暂停、回充、风速/水量设置等控制能力。
+追觅扫地机器人的 Home Assistant 自定义集成，支持本地接口与追觅账号云端连接，并提供 S50 Pro 全量属性读取与设置控制。
 
 ## 功能特性
 
@@ -14,11 +14,13 @@
 - 定位/寻找设备按钮
 - 支持追觅账号登录自动发现设备（DreameHome 账号）
 - 也支持手动填写主机地址 + Token 的本地连接方式
+- **S50 Pro（r9506）全量全局属性与设置**：状态/任务/耗材/基站等传感器，清洁模式、地毯策略、拖布湿度、烘干时间、语音语言、避障/越障、自清洁频率、回洗/回充、AI 识别、灯光、音量、DND、错峰充电等开关/下拉/数值/时间实体
 - 可配置轮询间隔（默认 5 分钟）
 - 中英翻译（`en`、`zh-Hans`）
 
 ## 设备支持
 
+- Dreame S50 Pro（`dreame.vacuum.r9506`，云端账号模式支持全量全局属性与设置）
 - Dreame F9
 - Dreame D9
 - Dreame Z10 Pro
@@ -57,7 +59,9 @@
 custom_components/
 └── dreame/
     ├── __init__.py
+    ├── binary_sensor.py
     ├── button.py
+    ├── cloud_vacuum.py
     ├── config_flow.py
     ├── const.py
     ├── coordinator.py
@@ -65,11 +69,14 @@ custom_components/
     ├── entity.py
     ├── manifest.json
     ├── miio.py
+    ├── number.py
     ├── options_flow.py
+    ├── properties.py
     ├── select.py
     ├── sensor.py
     ├── strings.json
     ├── switch.py
+    ├── time.py
     ├── vacuum.py
     └── translations/
         ├── en.json

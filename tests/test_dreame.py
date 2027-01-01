@@ -46,26 +46,134 @@ PROPS = {
     26: 2,
 }
 
+AUTO_SETTINGS = [
+    {"k": "AutoDry", "v": 1},
+    {"k": "FillinLight", "v": 1},
+    {"k": "LessColl", "v": 0},
+    {"k": "StainIdentify", "v": 1},
+    {"k": "SmartHost", "v": 1},
+    {"k": "MaterialDirectionClean", "v": 1},
+    {"k": "CarpetFineClean", "v": 0},
+    {"k": "SbrushExtrSwitch", "v": 1},
+    {"k": "MopExtrSwitch", "v": 1},
+    {"k": "ExtrFreq", "v": 1},
+    {"k": "LacuneMopScalable", "v": 1},
+    {"k": "MopScalable2", "v": 1},
+    {"k": "MonitorPromptLevel", "v": 1},
+    {"k": "MonitorHumanFollow", "v": 1},
+    {"k": "SuctionMax", "v": 0},
+    {"k": "BackWashType", "v": 1},
+    {"k": "CleanRoute", "v": 1},
+]
+
+DND_TASK_VALUE = json.dumps(
+    [
+        {
+            "id": 0,
+            "en": True,
+            "st": "23:00",
+            "et": "08:00",
+            "wk": 127,
+            "ss": 0,
+        }
+    ]
+)
+
 CLOUD_PROP_VALUES = {
     (2, 1): 1,
     (2, 2): 0,
     (3, 1): 88,
+    (3, 2): 1,
+    (3, 3): '{"enable":false,"startTime":"22:00","endTime":"08:00"}',
+    (4, 1): 14,
     (4, 2): 20,
     (4, 3): 12.34,
     (4, 4): 2,
     (4, 5): 1,
     (4, 6): 10,
+    (4, 7): 0,
+    (4, 11): 1,
+    (4, 12): 1,
     (4, 18): 0,
+    (4, 20): 0,
+    (4, 21): 1,
+    (4, 22): 2863,
+    (4, 23): 5632,
+    (4, 25): 0,
+    (4, 26): 0,
     (4, 27): 0,
+    (4, 28): 3,
+    (4, 34): 1,
+    (4, 36): 6,
+    (4, 37): 1,
+    (4, 40): 2,
+    (4, 41): 0,
+    (4, 46): 1,
+    (4, 48): "[]",
+    (4, 49): 1,
+    (4, 50): json.dumps(AUTO_SETTINGS, separators=(",", ":")),
+    (4, 51): 1,
     (4, 53): True,
-    (5, 1): False,
+    (4, 58): 1,
+    (4, 60): 0,
+    (4, 63): 0,
+    (4, 64): 0,
+    (5, 1): True,
+    (5, 2): "23:00",
+    (5, 3): "08:00",
+    (5, 4): DND_TASK_VALUE,
+    (6, 7): 0,
+    (6, 11): 0,
+    (6, 14): 0,
+    (7, 1): 60,
+    (7, 5): 1,
+    (7, 10): "ZH",
+    (9, 1): 116,
     (9, 2): 85,
+    (10, 1): 16,
     (10, 2): 76,
     (11, 1): 65,
+    (11, 2): 120,
+    (12, 1): 1755580927,
     (12, 2): 120,
-    (12, 3): 7,
+    (12, 3): 482,
     (12, 4): 100.5,
+    (15, 1): 2,
+    (15, 2): 1,
+    (15, 3): 1,
+    (15, 5): 0,
+    (16, 1): 20,
+    (16, 2): 6,
     (18, 1): 55,
+    (27, 1): 0,
+    (27, 2): 0,
+    (27, 3): 0,
+    (27, 4): 0,
+    (27, 5): 0,
+    (27, 15): 1,
+    (27, 28): 1,
+    (28, 1): 16,
+    (28, 2): 0,
+    (28, 3): 2,
+    (28, 4): 0,
+    (28, 5): 2,
+    (28, 8): 0,
+    (28, 14): 1,
+    (28, 15): 1,
+    (28, 16): 1,
+    (28, 18): 1,
+    (28, 22): 1,
+    (28, 27): 0,
+    (28, 28): 1,
+    (28, 29): 0,
+    (28, 38): 1,
+    (28, 47): 80,
+    (28, 51): 0,
+    (28, 52): 1,
+    (28, 61): 0,
+    (30, 1): 1,
+    (30, 2): 1,
+    (10001, 9): "101",
 }
 
 
@@ -376,10 +484,13 @@ async def test_cloud_config_flow_single_device(
         domain = state.entity_id.split(".")[0]
         counts[domain] = counts.get(domain, 0) + 1
     assert counts.get("vacuum") == 1
-    assert counts.get("sensor") == 11
-    assert counts.get("button") == 2
-    assert counts.get("select") == 2
-    assert counts.get("switch") == 2
+    assert counts.get("sensor") == 42
+    assert counts.get("binary_sensor") == 5
+    assert counts.get("button") == 18
+    assert counts.get("select") == 20
+    assert counts.get("switch") == 48
+    assert counts.get("number") == 5
+    assert counts.get("time") == 4
 
     vacuum_eid = next(
         s.entity_id for s in states if s.entity_id.startswith("vacuum.")
@@ -460,6 +571,493 @@ async def test_cloud_config_flow_single_device(
     ]
     assert any(item["siid"] == 4 and item["piid"] == 4 and item["value"] == 3 for item in sets)
     assert any(item["siid"] == 4 and item["piid"] == 5 and item["value"] == 3 for item in sets)
+
+
+def _entity_id_for(by_unique, suffix):
+    for uid, eid in by_unique.items():
+        if uid == suffix or uid.endswith(f"_{suffix}"):
+            return eid
+    raise AssertionError(f"Entity not found for suffix {suffix}")
+
+
+def _set_items(cloud_backend):
+    return [
+        item
+        for _, _, body in cloud_backend.commands
+        if body["data"]["method"] == "set_properties"
+        for item in body["data"]["params"]
+    ]
+
+
+def _actions(cloud_backend):
+    return [
+        body["data"]["params"]
+        for _, _, body in cloud_backend.commands
+        if body["data"]["method"] == "action"
+    ]
+
+
+async def _setup_cloud_entry(hass, cloud_backend):
+    result = await _start_cloud_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "username": "user@example.com",
+            "password": "secret",
+            "country": "cn",
+        },
+    )
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    entry = result["result"]
+    assert entry.state is ConfigEntryState.LOADED
+    ent_reg = er.async_get(hass)
+    by_unique = {
+        entity.unique_id: entity.entity_id
+        for entity in er.async_entries_for_config_entry(
+            ent_reg, entry.entry_id
+        )
+    }
+    return entry, by_unique
+
+
+async def test_cloud_s50_full_properties_and_settings(
+    hass: HomeAssistant, cloud_backend
+):
+    entry, by_unique = await _setup_cloud_entry(hass, cloud_backend)
+
+    def state_of(suffix):
+        eid = _entity_id_for(by_unique, suffix)
+        return hass.states.get(eid)
+
+    # Read back the S50 Pro properties exposed by the new sensors.
+    expected_sensor_states = {
+        "cloud_sensor_state": "Sweeping",
+        "cloud_sensor_status": "Sleeping",
+        "cloud_sensor_relocation_status": "Located",
+        "cloud_sensor_task_status": "Completed",
+        "cloud_sensor_mop_pad_state": "Mop Installed",
+        "cloud_sensor_dust_collection": "Available",
+        "cloud_sensor_auto_empty_status": "Idle",
+        "cloud_sensor_self_wash_base_status": "Idle",
+        "cloud_sensor_low_water_warning": "No Warning",
+        "cloud_sensor_drainage_status": "Idle",
+        "cloud_sensor_task_type": "Standard",
+        "cloud_sensor_charging_status": "Charging Completed",
+        "cloud_sensor_main_brush_time_left": "116",
+        "cloud_sensor_side_brush_time_left": "16",
+        "cloud_sensor_filter_time_left": "120",
+        "cloud_sensor_sensor_dirty_left": "20",
+        "cloud_sensor_sensor_dirty_time_left": "6",
+        "cloud_sensor_wheel_dirty_left": "1",
+        "cloud_sensor_wheel_dirty_time_left": "1",
+        "cloud_sensor_cleaning_count": "482",
+        "cloud_sensor_clean_water_tank_status": "Installed",
+        "cloud_sensor_dirty_water_tank_status": "Installed",
+        "cloud_sensor_dust_bag_status": "Installed",
+        "cloud_sensor_detergent_status": "Installed",
+        "cloud_sensor_station_drainage_status": "Idle",
+        "cloud_sensor_hot_water_status": "Enabled",
+        "cloud_sensor_cleaning_progress": "0",
+        "cloud_sensor_drying_progress": "0",
+        "cloud_sensor_firmware_version": "4.3.9_3884",
+    }
+    for suffix, expected in expected_sensor_states.items():
+        state = state_of(suffix)
+        assert state is not None, suffix
+        assert state.state == expected, (suffix, state.state)
+    first_date = state_of("cloud_sensor_first_cleaning_date")
+    assert first_date is not None and first_date.state.startswith("2025-08-19")
+
+    expected_binary_states = {
+        "binary_sensor_charging_state": "off",
+        "binary_sensor_mechanical_foot_status": "on",
+        "binary_sensor_lds_status": "off",
+        "binary_sensor_problem": "off",
+        "binary_sensor_maintenance": "on",
+    }
+    for suffix, expected in expected_binary_states.items():
+        state = state_of(suffix)
+        assert state is not None, suffix
+        assert state.state == expected, (suffix, state.state)
+
+    expected_select_states = {
+        "select_fan_speed": "Strong",
+        "select_water_level": "Low",
+        "select_cleaning_mode": "Sweeping & Mopping",
+        "select_carpet_cleaning": "Ignore",
+        "select_drying_time": "2h",
+        "select_voice_assistant_language": "ZH",
+        "select_low_lying_area_frequency": "Weekly",
+        "select_mop_pad_humidity": "Moist",
+        "select_mop_extend_frequency": "Intelligent",
+        "select_self_clean_frequency": "By Area",
+        "select_cleaning_route": "Standard",
+        "select_battery_charge_level": "80%",
+        "select_cleangenius": "Routine Cleaning",
+        "select_cleangenius_mode": "Vacuum & Mop",
+        "select_water_temperature": "Normal",
+        "select_auto_lds_coverage": "Extreme",
+        "select_obstacle_crossing": "Synchronized",
+        "select_streaming_voice_prompt": "Strong",
+        "select_auto_empty_mode": "High Frequency",
+        "select_washing_mode": "Standard",
+    }
+    for suffix, expected in expected_select_states.items():
+        state = state_of(suffix)
+        assert state is not None, suffix
+        assert state.state == expected, (suffix, state.state)
+
+    expected_switch_states = {
+        "switch_resume_cleaning": "on",
+        "switch_carpet_boost": "on",
+        "switch_obstacle_avoidance": "on",
+        "switch_customized_cleaning": "off",
+        "switch_child_lock": "off",
+        "switch_dnd": "on",
+        "switch_dnd_disable_resume_cleaning": "on",
+        "switch_dnd_disable_auto_empty": "on",
+        "switch_dnd_reduce_volume": "on",
+        "switch_multi_floor_map": "off",
+        "switch_self_clean": "on",
+        "switch_auto_water_refilling": "on",
+        "switch_intelligent_recognition": "on",
+        "switch_auto_drying": "on",
+        "switch_mop_washing_with_detergent": "on",
+        "switch_mopping_with_detergent": "on",
+        "switch_voice_assistant": "on",
+        "switch_ai_obstacle_detection": "on",
+        "switch_ai_obstacle_image_upload": "on",
+        "switch_ai_obstacle_picture": "on",
+        "switch_ai_pet_detection": "off",
+        "switch_ai_furniture_detection": "on",
+        "switch_ai_fluid_detection": "on",
+        "switch_fuzzy_obstacle_detection": "on",
+        "switch_pet_picture": "on",
+        "switch_pet_focused_detection": "off",
+        "switch_large_particles_boost": "on",
+        "switch_fill_light": "on",
+        "switch_collision_avoidance": "off",
+        "switch_stain_avoidance": "on",
+        "switch_floor_direction_cleaning": "on",
+        "switch_intensive_carpet_cleaning": "off",
+        "switch_side_reach": "on",
+        "switch_mop_extend": "on",
+        "switch_gap_cleaning_extension": "on",
+        "switch_mopping_under_furnitures": "on",
+        "switch_off_peak_charging": "off",
+        "switch_human_follow": "on",
+        "switch_max_suction_power": "off",
+        "switch_clean_carpets_first": "off",
+        "switch_smart_mop_washing": "on",
+        "switch_silent_drying": "off",
+        "switch_hair_compression": "on",
+        "switch_side_brush_carpet_rotate": "off",
+        "switch_ring_light_always_on": "off",
+        "switch_dynamic_obstacle_cleaning": "on",
+        "switch_lds_state": "off",
+        "switch_camera_light_brightness_auto": "on",
+    }
+    for suffix, expected in expected_switch_states.items():
+        state = state_of(suffix)
+        assert state is not None, suffix
+        assert state.state == expected, (suffix, state.state)
+
+    for suffix, expected in {
+        "number_volume": 60,
+        "number_self_clean_area": 22,
+        "number_self_clean_time": 22,
+        "number_camera_light_brightness": 100,
+        "number_wetness_level": 16,
+    }.items():
+        state = state_of(suffix)
+        assert state is not None, suffix
+        assert float(state.state) == expected, (suffix, state.state)
+
+    assert state_of("time_dnd_start").state.startswith("23:00")
+    assert state_of("time_dnd_end").state.startswith("08:00")
+    assert state_of("time_off_peak_charging_start").state.startswith("22:00")
+    assert state_of("time_off_peak_charging_end").state.startswith("08:00")
+
+    # Write settings via select / switch / number / time services.
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {
+            "entity_id": state_of("select_cleaning_mode").entity_id,
+            "option": "Sweeping",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {
+            "entity_id": state_of("select_mop_pad_humidity").entity_id,
+            "option": "Wet",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {
+            "entity_id": state_of("select_self_clean_frequency").entity_id,
+            "option": "By Time",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {
+            "entity_id": state_of("select_auto_empty_mode").entity_id,
+            "option": "Off",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {
+            "entity_id": state_of("select_battery_charge_level").entity_id,
+            "option": "100%",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {
+            "entity_id": state_of("select_obstacle_crossing").entity_id,
+            "option": "Intelligent",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {
+            "entity_id": state_of("select_washing_mode").entity_id,
+            "option": "Deep",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": state_of("switch_auto_drying").entity_id},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": state_of("switch_ai_obstacle_detection").entity_id},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "switch",
+        "turn_on",
+        {"entity_id": state_of("switch_ai_pet_detection").entity_id},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": state_of("switch_camera_light_brightness_auto").entity_id},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": state_of("switch_dnd").entity_id},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "switch",
+        "turn_on",
+        {"entity_id": state_of("switch_off_peak_charging").entity_id},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "switch",
+        "turn_on",
+        {"entity_id": state_of("switch_stain_avoidance").entity_id},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": state_of("number_volume").entity_id, "value": 75},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": state_of("number_wetness_level").entity_id, "value": 20},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": state_of("number_self_clean_area").entity_id, "value": 25},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {
+            "entity_id": state_of("number_camera_light_brightness").entity_id,
+            "value": 80,
+        },
+        blocking=True,
+    )
+    from datetime import time as dt_time
+
+    await hass.services.async_call(
+        "time",
+        "set_value",
+        {"entity_id": state_of("time_dnd_start").entity_id, "time": dt_time(22, 30)},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "time",
+        "set_value",
+        {"entity_id": state_of("time_dnd_end").entity_id, "time": dt_time(7, 15)},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "time",
+        "set_value",
+        {
+            "entity_id": state_of("time_off_peak_charging_start").entity_id,
+            "time": dt_time(21, 30),
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "time",
+        "set_value",
+        {
+            "entity_id": state_of("time_off_peak_charging_end").entity_id,
+            "time": dt_time(6, 45),
+        },
+        blocking=True,
+    )
+
+    sets = _set_items(cloud_backend)
+
+    def has_set(siid, piid, value):
+        return any(
+            item["siid"] == siid
+            and item["piid"] == piid
+            and item.get("value") == value
+            for item in _set_items(cloud_backend)
+        )
+
+    assert has_set(4, 23, 5634)  # cleaning_mode Sweeping
+    assert has_set(28, 1, 27)  # mop_pad_humidity Wet
+    assert has_set(4, 50, '{"k":"BackWashType","v":2}')
+    assert has_set(15, 1, 0)  # auto_empty_mode Off
+    assert has_set(28, 47, 100)  # battery_charge_level
+    assert has_set(28, 38, 2)  # obstacle crossing intelligent
+    assert has_set(4, 46, 2) and has_set(28, 22, 0)  # washing mode Deep
+    assert has_set(4, 50, '{"k":"AutoDry","v":0}')
+    assert has_set(4, 22, 2861)  # AI obstacle detection off
+    assert has_set(4, 22, 2877)  # AI pet detection on
+    assert has_set(10001, 9, "40")  # camera light brightness auto off
+    assert has_set(4, 50, '{"k":"StainIdentify","v":2}')
+    assert has_set(7, 1, 75)
+    assert has_set(28, 1, 20)
+    assert has_set(4, 23, 6400)  # self_clean_area 25
+    assert has_set(10001, 9, "80")
+
+    dnd_payloads = [
+        json.loads(item["value"])
+        for item in sets
+        if item["siid"] == 5 and item["piid"] == 4
+    ]
+    assert any(task[0]["en"] is False for task in dnd_payloads)
+    assert any(task[0]["st"] == "22:30" for task in dnd_payloads)
+    assert any(task[0]["et"] == "07:15" for task in dnd_payloads)
+
+    off_peak_payloads = [
+        json.loads(item["value"])
+        for item in sets
+        if item["siid"] == 3 and item["piid"] == 3
+    ]
+    assert any(payload["enable"] is True for payload in off_peak_payloads)
+    assert any(payload["startTime"] == "21:30" for payload in off_peak_payloads)
+    assert any(payload["endTime"] == "06:45" for payload in off_peak_payloads)
+
+    # Press every S50 action button and verify the cloud command.
+    for suffix in (
+        "button_reset_main_brush",
+        "button_reset_side_brush",
+        "button_reset_filter",
+        "button_reset_sensor",
+        "button_reset_wheel",
+        "button_start_auto_empty",
+        "button_clear_warning",
+        "button_start_fast_mapping",
+        "button_start_mapping",
+        "button_self_clean",
+        "button_manual_drying",
+        "button_water_tank_draining",
+        "button_empty_water_tank",
+        "button_base_station_self_repair",
+        "button_base_station_cleaning",
+        "button_reload_shortcuts",
+    ):
+        await hass.services.async_call(
+            "button",
+            "press",
+            {"entity_id": state_of(suffix).entity_id},
+            blocking=True,
+        )
+
+    actions = _actions(cloud_backend)
+    action_ids = [(item["siid"], item["aiid"]) for item in actions]
+    for expected in (
+        (9, 1),
+        (10, 1),
+        (11, 1),
+        (16, 1),
+        (30, 1),
+        (15, 1),
+        (4, 3),
+        (4, 1),
+        (4, 4),
+    ):
+        assert expected in action_ids
+    start_mapping = [
+        item
+        for item in actions
+        if item["siid"] == 4 and item["aiid"] == 1
+    ]
+    assert any(
+        {"piid": 1, "value": 21} in item.get("in", [])
+        for item in start_mapping
+    )
+    assert any(
+        {"piid": 1, "value": 2} in item.get("in", [])
+        and {"piid": 10, "value": "3"} in item.get("in", [])
+        for item in start_mapping
+    )
+    wash_actions = [
+        item
+        for item in actions
+        if item["siid"] == 4 and item["aiid"] == 4
+    ]
+    wash_params = [
+        param.get("value")
+        for item in wash_actions
+        for param in item.get("in", [])
+        if param.get("piid") == 10
+    ]
+    for expected in ("1,1", "3,1", "7,1", "9,1", "5,1"):
+        assert expected in wash_params
+    assert has_set(99, 8, '{"bittest":[17,0]}')
 
 
 async def test_cloud_config_flow_select_device(

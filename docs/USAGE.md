@@ -77,6 +77,7 @@ After installation:
 - Monitor consumable life
 - View cleaning statistics
 - Locate vacuum
+- S50 Pro (`dreame.vacuum.r9506`) account mode: full global properties, status sensors, binary sensors, settings (switches/selects/numbers/times), AI detection flags, auto-switch settings, cleaning actions, DND and off-peak charging schedules
 
 ## Contributing
 

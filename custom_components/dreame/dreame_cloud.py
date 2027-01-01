@@ -383,7 +383,7 @@ class DreameCloudClient:
             for siid, piid, value in properties
         ]
         result = self.send_command(did, bind_domain, "set_properties", params)
-        return result is not None
+        return self._result_ok(result)
 
     def action(
         self,
@@ -405,7 +405,31 @@ class DreameCloudClient:
                 "in": in_params or [],
             },
         )
-        return result is not None
+        return self._result_ok(result)
+
+    @staticmethod
+    def _result_ok(result: Any) -> bool:
+        """Return True when a cloud command result contains no errors."""
+        if result is None:
+            return False
+        if isinstance(result, bool):
+            return result
+        if isinstance(result, list):
+            if not result:
+                return True
+            return all(
+                not isinstance(item, dict)
+                or item.get("code", 0) in (0, None)
+                for item in result
+            )
+        if isinstance(result, dict):
+            if result.get("code") not in (0, None):
+                return False
+            nested = result.get("result")
+            if nested is not None and nested is not result:
+                return DreameCloudClient._result_ok(nested)
+            return True
+        return True
 
 
 class DreameCloudVacuum:
