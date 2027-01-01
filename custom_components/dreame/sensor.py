@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.icon import icon_for_battery_level
 from homeassistant.components.sensor import (
     SensorEntity,
     SensorDeviceClass,
@@ -88,6 +89,29 @@ class DreameBatterySensor(DreameVacuumSensorEntity, SensorEntity):
         if not self.coordinator.data:
             return None
         return self.coordinator.data.get(ATTR_BATTERY)
+
+    @property
+    def icon(self) -> str:
+        """Return a dynamic battery icon."""
+        level = None
+        if self.coordinator.data:
+            level = self.coordinator.data.get(ATTR_BATTERY)
+        charging = False
+        vacuum = self.coordinator.vacuum
+        getter = getattr(vacuum, "get_charging_state", None)
+        if callable(getter):
+            charging = bool(getter())
+        else:
+            props = vacuum.get_properties()
+            charging = props.get(
+                getattr(vacuum, "PROP_STATE", None)
+            ) == getattr(vacuum, "STATE_CHARGING", None)
+        if level is None:
+            return "mdi:battery"
+        try:
+            return icon_for_battery_level(int(level), charging)
+        except (TypeError, ValueError):
+            return "mdi:battery"
 
 
 class DreameAreaSensor(DreameVacuumSensorEntity, SensorEntity):

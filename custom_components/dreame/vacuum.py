@@ -93,6 +93,20 @@ class DreameVacuumDevice(DreameVacuumEntity, StateVacuumEntity):
         return state_map.get(state_value, VacuumActivity.IDLE)
 
     @property
+    def icon(self) -> str:
+        """Return a state-dependent vacuum icon."""
+        activity = self.activity
+        icons = {
+            VacuumActivity.CLEANING: "mdi:robot-vacuum",
+            VacuumActivity.RETURNING: "mdi:robot-vacuum-variant",
+            VacuumActivity.DOCKED: "mdi:robot-vacuum-variant",
+            VacuumActivity.PAUSED: "mdi:robot-vacuum-off",
+            VacuumActivity.ERROR: "mdi:robot-vacuum-alert",
+            VacuumActivity.IDLE: "mdi:robot-vacuum",
+        }
+        return icons.get(activity, "mdi:robot-vacuum")
+
+    @property
     def fan_speed(self) -> str | None:
         """Return the fan speed."""
         fan_speed_value = self.vacuum.get_properties().get(

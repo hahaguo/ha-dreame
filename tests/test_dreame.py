@@ -561,8 +561,12 @@ async def test_cloud_config_flow_single_device(
 
 
 def _entity_id_for(by_unique, suffix):
+    if suffix in by_unique:
+        return by_unique[suffix]
+    if f"_{suffix}" in by_unique:
+        return by_unique[f"_{suffix}"]
     for uid, eid in by_unique.items():
-        if uid == suffix or uid.endswith(f"_{suffix}"):
+        if uid.endswith(f"_{suffix}"):
             return eid
     raise AssertionError(f"Entity not found for suffix {suffix}")
 
@@ -616,6 +620,12 @@ async def test_cloud_s50_full_properties_and_settings(
     def state_of(suffix):
         eid = _entity_id_for(by_unique, suffix)
         return hass.states.get(eid)
+
+    # Every entity exposes an HA icon.
+    for eid in by_unique.values():
+        state = hass.states.get(eid)
+        assert state is not None, eid
+        assert state.attributes.get("icon"), f"Missing icon: {eid}"
 
     # Read back the S50 Pro properties exposed by the new sensors.
     expected_sensor_states = {
